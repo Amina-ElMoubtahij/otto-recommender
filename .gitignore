@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Données et sorties (trop lourdes pour Git)
+data/*
+!data/.gitkeep
+*.jsonl
+*.parquet
+*.csv
+submission.csv
+*.pkl
+*.model
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets (Kaggle, etc.)
+.env
+kaggle.json

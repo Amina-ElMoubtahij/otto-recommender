@@ -1,0 +1,27 @@
+flowchart TD
+    A["train.jsonl<br/>Sessions OTTO"] --> B{"Découpage par sessions"}
+    B -->|"20 000 premières"| V["Validation locale"]
+    B -->|"150 000 suivantes"| R["Jeu d'entraînement du ranker"]
+    B -->|"Le reste ~ 12M"| C["Calcul de co-visitation"]
+
+    C --> C1["Fenêtre 3600 s<br/>30 derniers événements<br/>poids clic 1 / panier 3 / commande 6"]
+    C1 --> C2["Matrice co-visitation<br/>top 20 voisins par produit"]
+    C --> P["Popularité globale<br/>top 20 produits"]
+
+    R --> S["Coupure aléatoire de chaque session<br/>historique + futur"]
+    S --> G["Génération de candidats"]
+    C2 --> G
+    G --> G1["Produits déjà vus : max 30"]
+    G --> G2["Voisins co-visitation : max 20"]
+    G1 --> F["Features : 16 variables"]
+    G2 --> F
+    P --> F
+    F --> M["3 modèles LightGBM<br/>clicks / carts / orders"]
+    S -->|"labels"| M
+
+    V --> E["Score local<br/>0.1 clicks + 0.3 carts + 0.6 orders"]
+    M --> E
+
+    T["test.jsonl<br/>1,67M sessions"] --> G
+    M --> TOP["Top 20 par type<br/>complété par la popularité"]
+    TOP --> OUT["submission.csv"]

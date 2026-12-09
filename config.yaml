@@ -1,0 +1,46 @@
+# Configuration centrale du projet OTTO Recommender
+# Ces valeurs reprennent exactement celles du notebook.
+
+paths:
+  train: "data/train.jsonl"            # Kaggle : /kaggle/input/competitions/otto-recommender-system/train.jsonl
+  test: "data/test.jsonl"              # Kaggle : /kaggle/input/competitions/otto-recommender-system/test.jsonl
+  output: "submission.csv"             # Kaggle : /kaggle/working/submission.csv
+
+split:
+  n_val: 20000        # sessions pour la validation locale
+  n_rank: 150000      # sessions pour entraîner LightGBM
+  chunk: 50000        # taille des blocs de lecture pour la co-visitation
+  # Le reste du fichier train sert à calculer la co-visitation
+
+covisitation:
+  window_sec: 3600    # fenêtre temporelle entre deux événements
+  max_events: 30      # derniers événements retenus par session
+  k_inter: 40         # voisins gardés pendant les fusions intermédiaires
+  k_nb: 20            # voisins finaux gardés par produit
+  type_weights:       # poids de chaque type d'événement
+    clicks: 1.0
+    carts: 3.0
+    orders: 6.0
+  max_aid: 2000000    # taille du tableau de popularité
+
+candidates:
+  last_n: 5           # derniers événements utilisés pour chercher des voisins
+  n_nb: 20            # candidats issus de la co-visitation
+  max_own: 30         # candidats issus de l'historique de la session
+  max_hist: 100       # événements d'historique conservés
+  own_weights: [1.0, 4.0, 4.0]   # clicks, carts, orders
+
+lightgbm:
+  n_estimators: 300
+  learning_rate: 0.05
+  num_leaves: 63
+  subsample: 0.8
+  subsample_freq: 1
+  colsample_bytree: 0.8
+  random_state: 0
+  verbose: -1
+
+metric_weights:       # métrique de la compétition
+  clicks: 0.1
+  carts: 0.3
+  orders: 0.6
